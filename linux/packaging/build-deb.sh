@@ -61,7 +61,11 @@ mkdir -p "$stage/DEBIAN" \
 # every architecture Python runs on. The engine is data, not a module.
 install -m 0755 "$repo/linux/bin/nekodrop" "$stage/usr/bin/nekodrop"
 install -m 0755 "$repo/linux/bin/nekodrop-beacon" "$stage/usr/bin/nekodrop-beacon"
-cp -a "$repo/linux/nekodrop" "$stage/usr/lib/nekodrop/python"
+# The package must sit in .../python/nekodrop/, not be flattened into
+# .../python/: the launcher imports `nekodrop.cli`, so the directory name is
+# part of the import path.
+mkdir -p "$stage/usr/lib/nekodrop/python/nekodrop"
+cp -a "$repo/linux/nekodrop/." "$stage/usr/lib/nekodrop/python/nekodrop/"
 find "$stage/usr/lib/nekodrop/python" -name '__pycache__' -prune -exec rm -rf {} +
 
 # OWL and the two scripts the unit runs. owl-restore.sh is what gives the card

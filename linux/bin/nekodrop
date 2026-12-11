@@ -54,6 +54,22 @@ for path, prefix in candidates():
         sys.path.insert(0, os.path.abspath(path))
         os.environ.setdefault("NEKODROP_PREFIX", prefix)
         break
+    # A tree that was flattened (package contents directly in the directory)
+    # is importable through a synthetic package name, without writing anything:
+    # an older package built before the layout was fixed keeps working.
+    if os.path.isfile(os.path.join(path, "cli.py")) and \
+            os.path.isfile(os.path.join(path, "__init__.py")):
+        import importlib.util
+        absolute = os.path.abspath(path)
+        spec = importlib.util.spec_from_file_location(
+            "nekodrop", os.path.join(absolute, "__init__.py"),
+            submodule_search_locations=[absolute])
+        if spec and spec.loader:
+            package = importlib.util.module_from_spec(spec)
+            sys.modules.setdefault("nekodrop", package)
+            spec.loader.exec_module(package)
+            os.environ.setdefault("NEKODROP_PREFIX", prefix)
+        break
 
 from nekodrop.cli import main  # noqa: E402
 

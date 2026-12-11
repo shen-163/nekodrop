@@ -64,6 +64,27 @@ class LauncherTest(unittest.TestCase):
         self.assertEqual(Path(lines["engine"]),
                          self.root / "usr" / "share" / "nekodrop" / "airdrop" / "engine.py")
 
+    def test_a_flattened_package_still_runs(self):
+        # A package built before the layout was fixed put the modules directly
+        # in .../python/ instead of .../python/nekodrop/. It must still run,
+        # without writing into /usr.
+        executable = self.install_prefix(self.root / "usr")
+        package = self.root / "usr" / "lib" / "nekodrop" / "python" / "nekodrop"
+        flat = package.parent
+        for entry in package.iterdir():
+            shutil.move(str(entry), str(flat / entry.name))
+        package.rmdir()
+        done = run_launcher(executable, "paths")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("kind       installed", done.stdout)
+
+    def test_the_installed_tree_keeps_the_package_directory(self):
+        # The regression test for the packaging bug: a .deb must ship
+        # usr/lib/nekodrop/python/nekodrop/, not flatten it into python/.
+        script = (ROOT / "packaging" / "build-deb.sh").read_text()
+        self.assertIn('python/nekodrop"', script)
+        self.assertIn('cp -a "$repo/linux/nekodrop/."', script)
+
     def test_the_package_install_can_run_doctor(self):
         executable = self.install_prefix(self.root / "usr")
         done = run_launcher(executable, "doctor")

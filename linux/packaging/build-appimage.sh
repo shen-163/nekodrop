@@ -38,7 +38,8 @@ mkdir -p "$appdir/usr/bin" \
 
 install -m 0755 "$repo/linux/bin/nekodrop" "$appdir/usr/bin/nekodrop"
 install -m 0755 "$repo/linux/bin/nekodrop-beacon" "$appdir/usr/bin/nekodrop-beacon"
-cp -a "$repo/linux/nekodrop" "$appdir/usr/lib/nekodrop/python/"
+mkdir -p "$appdir/usr/lib/nekodrop/python/nekodrop"
+cp -a "$repo/linux/nekodrop/." "$appdir/usr/lib/nekodrop/python/nekodrop/"
 find "$appdir/usr/lib/nekodrop/python" -name '__pycache__' -prune -exec rm -rf {} +
 install -m 0755 "$owl" "$appdir/usr/libexec/nekodrop/owl"
 cp -a "$engine"/. "$appdir/usr/share/nekodrop/airdrop/"
