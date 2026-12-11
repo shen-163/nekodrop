@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Polkit rule: who may start and stop nekodrop-owl.service.
+#
+# systemd maps `systemctl start nekodrop-owl.service` for an unprivileged user
+# to org.freedesktop.systemd1.manage-units. There is deliberately no custom
+# .policy action: the only privileged thing granted is this one unit, and
+# inventing an action id that nothing checks would look like it granted more.
+#
+# Allowing it for an active local session is the same trust boundary as the
+# Windows client's named-pipe ACL (interactive user and SYSTEM only): an SSH
+# session or a background job cannot take the card, but a user sitting at the
+# computer can.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        (action.lookup("unit") == "nekodrop-owl.service")) {
+        if (subject.local && subject.active) {
+            return polkit.Result.YES;
+        }
+    }
+    return polkit.Result.NOT_HANDLED;
+});

@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Run nekodrop — from a git checkout, a package, a venv, an AppImage or a
+frozen bundle, with the same file.
+
+There is only one thing this launcher knows that the package does not: where
+it was started from. It works that out, puts the Python package on sys.path,
+and tells :mod:`nekodrop.paths` the prefix it saw (``NEKODROP_PREFIX``) so
+that data files can be found beside it instead of relying on ``sys.prefix``,
+which is the *interpreter's* prefix and says nothing about where nekodrop's
+files are.
+"""
+import os
+import sys
+
+here = os.path.dirname(os.path.abspath(os.path.realpath(__file__)))
+appdir = os.environ.get("APPDIR", "")
+
+
+def candidates():
+    """(path-to-add-to-sys.path, install prefix) for each way this can be run.
+
+    The prefix is what :mod:`nekodrop.paths` uses to find data files, so it
+    has to be the root of the *installation*, not of the interpreter and not
+    an arbitrary parent: a git checkout's prefix is the repository root (the
+    directory holding ``app/`` and ``linux/``), a package's is ``/usr``.
+    """
+    bindir = here                       # .../linux/bin (this script's folder)
+    tree = os.path.dirname(bindir)      # .../linux (holds the package)
+    checkout = os.path.dirname(tree)    # the repository (holds app/ and .git)
+    # 1. A git checkout: linux/bin/nekodrop, package in linux/nekodrop.
+    if os.path.isdir(os.path.join(tree, "nekodrop")) and \
+            (os.path.isdir(os.path.join(checkout, "app")) or
+             os.path.isdir(os.path.join(checkout, ".git"))):
+        yield tree, checkout
+    # 2. A package: <prefix>/bin/nekodrop -> add <prefix>/lib/nekodrop/python.
+    for relative in (("lib", "nekodrop", "python"),
+                     ("libexec", "nekodrop", "python"),
+                     ("share", "nekodrop", "python"),
+                     ("lib", "nekodrop"),
+                     ("share", "nekodrop")):
+        yield os.path.join(os.path.dirname(here), *relative), os.path.dirname(here)
+    # 3. An AppImage mounts the tree at $APPDIR/usr.
+    if appdir:
+        yield os.path.join(appdir, "usr", "lib", "nekodrop", "python"), os.path.join(appdir, "usr")
+        yield os.path.join(appdir, "usr", "share", "nekodrop", "python"), os.path.join(appdir, "usr")
+
+
+for path, prefix in candidates():
+    if os.path.isfile(os.path.join(path, "nekodrop", "__init__.py")):
+        sys.path.insert(0, os.path.abspath(path))
+        os.environ.setdefault("NEKODROP_PREFIX", prefix)
+        break
+
+from nekodrop.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -14,12 +14,13 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest">下载</a> · <a href="docs/ARCHITECTURE.zh-CN.md">全景架构</a> · <a href="docs/COMPATIBILITY.zh-CN.md">网卡兼容性</a> · <a href="#自助适配网卡">自助适配网卡</a> · <a href="docs/SPONSOR.zh-CN.md">硬件补贴计划</a> · <a href="CHANGELOG.md">更新日志</a>
+  <a href="../../releases/latest">下载</a> · <a href="docs/LINUX.zh-CN.md">Linux 移植</a> · <a href="docs/ARCHITECTURE.zh-CN.md">全景架构</a> · <a href="docs/COMPATIBILITY.zh-CN.md">网卡兼容性</a> · <a href="#自助适配网卡">自助适配网卡</a> · <a href="docs/SPONSOR.zh-CN.md">硬件补贴计划</a> · <a href="CHANGELOG.md">更新日志</a>
 </p>
 
 <p align="center">
   <a href="#交流群"><img alt="QQ群 1137780084" src="https://img.shields.io/badge/QQ%E7%BE%A4-1137780084-12b7f5?logo=qq&logoColor=white"></a>
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078d4">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Linux%20experimental-2ea44f">
   <img alt="speed" src="docs/badges/speed.zh-CN.svg">
   <img alt="protocols" src="docs/badges/protocols.zh-CN.svg">
   <img alt="card" src="docs/badges/card.svg">

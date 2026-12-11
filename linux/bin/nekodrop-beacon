@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""The Bluetooth beacon program the AirDrop engine starts.
+
+Same launcher rules as `nekodrop` (it may be run from a checkout, a package
+or an AppImage); it only differs in which entry point it calls. The engine
+finds it by name beside itself or on PATH, exactly like the Windows build
+finds ``airdrop-beacon.ps1``.
+"""
+import os
+import sys
+
+here = os.path.dirname(os.path.abspath(os.path.realpath(__file__)))
+tree = os.path.dirname(here)          # a checkout's linux/, or <prefix>/lib/nekodrop
+for candidate in (
+    tree,                              # git checkout: linux/ holds the package
+    os.path.join(tree, "python"),      # a package: lib/nekodrop/python
+    os.path.join(tree, "..", "lib", "nekodrop", "python"),
+    os.path.join(tree, "..", "share", "nekodrop", "python"),
+    os.path.join(tree, "..", "share", "nekodrop"),
+):
+    if os.path.isfile(os.path.join(candidate, "nekodrop", "__init__.py")):
+        sys.path.insert(0, os.path.abspath(candidate))
+        break
+
+from nekodrop.beacon_main import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

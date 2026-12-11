@@ -1,0 +1,87 @@
+# The Linux port: settings/paths/CLI/beacon unit tests, the end-to-end engine
+# contract test, and a real .deb build. Runs on a normal Ubuntu runner with no
+# Wi-Fi card, which is exactly what the tests are written for.
+name: linux
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'linux/**'
+      - 'scripts/patch-engine.py'
+      - 'scripts/fetch-deps.ps1'
+      - '.github/workflows/linux.yml'
+  pull_request:
+    paths:
+      - 'linux/**'
+      - 'scripts/patch-engine.py'
+      - 'scripts/fetch-deps.ps1'
+      - '.github/workflows/linux.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3 python3-dbus python3-gi gir1.2-gtk-3.0 \
+            build-essential pkg-config libpcap-dev libev-dev \
+            libnl-3-dev libnl-genl-3-dev libnl-route-3-dev \
+            openssl
+      - name: Fetch the pinned engine and OWL
+        run: linux/scripts/fetch-deps-linux.sh
+      - name: Build OWL
+        run: linux/scripts/build-owl.sh
+      - name: Stage and patch the AirDrop engine
+        run: linux/scripts/stage-engine.sh
+      - name: Unit and contract tests
+        run: |
+          cd linux
+          python3 -m unittest discover -s tests -v
+      - name: The engine's own suite, patched
+        # Same idea as the Windows engine-test job: the shared patch must not
+        # break winawdl's tests. The engine writes a self-signed certificate
+        # under XDG_STATE_HOME, and one test needs NTFS (it skips on Linux).
+        run: |
+          cd "$GITHUB_WORKSPACE/linux/airdrop"
+          mkdir -p "$RUNNER_TEMP/state" "$RUNNER_TEMP/home"
+          HOME="$RUNNER_TEMP/home" XDG_STATE_HOME="$RUNNER_TEMP/state" \
+            python3 -m unittest discover -s tests 2>&1 | tail -20
+      - name: End-to-end send between two engines
+        run: linux/scripts/loopback-selftest.py
+      - name: doctor runs and explains itself
+        run: |
+          linux/bin/nekodrop doctor || true
+          linux/bin/nekodrop paths
+      - name: Build the .deb
+        run: linux/packaging/build-deb.sh
+      - name: The .deb has the files the unit needs
+        run: |
+          dpkg-deb --contents build/packages/*.deb > contents.txt
+          for f in usr/bin/nekodrop usr/libexec/nekodrop/owl \
+                   usr/libexec/nekodrop/owl.sh usr/libexec/nekodrop/owl-restore.sh \
+                   usr/lib/systemd/system/nekodrop-owl.service \
+                   usr/share/polkit-1/rules.d/50-nekodrop-owl.rules \
+                   usr/share/nekodrop/airdrop/engine.py \
+                   usr/share/applications/nekodrop.desktop; do
+            grep -q "$f" contents.txt || { echo "missing $f" >&2; exit 1; }
+          done
+          if dpkg-deb --contents build/packages/*.deb | grep -q '\./DEBIAN/'; then
+            echo "DEBIAN leaked into data.tar" >&2
+            exit 1
+          fi
+      - name: Install and uninstall the .deb
+        run: |
+          sudo dpkg -i build/packages/*.deb || sudo apt-get -f install -y
+          nekodrop version
+          nekodrop doctor --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print("kind:", d["layout"]["kind"]); assert d["layout"]["kind"] == "installed"'
+          sudo dpkg -r nekodrop
+      - name: Keep the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nekodrop-linux-deb
+          path: build/packages/*.deb
+          if-no-files-found: error

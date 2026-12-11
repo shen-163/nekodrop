@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=nekodrop
+Name[zh_CN]=nekodrop 隔空投送
+Comment=AirDrop for Linux through the built-in Wi-Fi card
+Comment[zh_CN]=用笔记本自带无线网卡在 Linux 上收发 AirDrop
+Exec=nekodrop run
+TryExec=nekodrop
+Icon=nekodrop
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+Keywords=AirDrop;AWDL;Share;Transfer;
+StartupNotify=false
+X-GNOME-UsesNotifications=true

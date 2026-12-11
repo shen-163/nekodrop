@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="../../../../releases/latest">Download</a> · <a href="../ARCHITECTURE.md">Architecture</a> · <a href="../COMPATIBILITY.md">Card compatibility</a> · <a href="#adapt-your-wi-fi-card">Adapt your Wi-Fi card</a> · <a href="../SPONSOR.md">Hardware Subsidy</a> · <a href="../../CHANGELOG.md">Changelog</a>
+  <a href="../../../../releases/latest">Download</a> · <a href="../LINUX.md">Linux port</a> · <a href="../ARCHITECTURE.md">Architecture</a> · <a href="../COMPATIBILITY.md">Card compatibility</a> · <a href="#adapt-your-wi-fi-card">Adapt your Wi-Fi card</a> · <a href="../SPONSOR.md">Hardware Subsidy</a> · <a href="../../CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">

@@ -6,6 +6,10 @@
 
 ---
 
+## Unreleased / 未发布
+
+- **Linux 移植（实验性）**：`linux/` 下新增一个不依赖任何 Windows API 的客户端，直接运行 OWL 作为 AWDL 守护进程，并复用 Windows 版同一个 AirDrop 引擎（同一套补丁），蓝牙信标改走 BlueZ。支持源码目录直接运行、`pip`、`.deb`、便携包与 AppImage 五种安装形态；`nekodrop doctor` 逐项报告本机能力。安卓互传（MTA）尚未移植，原因与后续步骤写在 [docs/LINUX.zh-CN.md](docs/LINUX.zh-CN.md)。 / Experimental Linux port under `linux/`: OWL as the AWDL daemon, the same patched AirDrop engine as Windows, BlueZ for the Bluetooth beacon, and one place that resolves paths for checkouts, pip, .deb, portable bundles and AppImages. Android 互传 (MTA) is not ported yet; see [docs/LINUX.md](docs/LINUX.md).
+
 ## v2.9.8 (Preview / 预览版)
 
 - **Apple ID 验证通过后，AirDrop 证书服务器断线时可以接着领证书。** NekoDrop 会重试，并保留已经通过验证的登录状态，不用再输一遍密码和验证码。 / NekoDrop retries AirDrop certificate requests after a connection failure and resumes from the verified Apple ID session without asking for the password or verification code again.

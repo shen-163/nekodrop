@@ -9,3 +9,8 @@
 
 __pycache__/
 *.pyc
+
+# Linux port: staged engine (copy of the pinned winawdl tree, patched) and
+# build output. Regenerate with linux/scripts/stage-engine.sh / build-owl.sh.
+/linux/airdrop/
+/linux/build/

@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# OWL, the AWDL daemon, as a system service.
+#
+# This is the Linux counterpart of NekoDropService.exe: it exists so the
+# unprivileged client can have the Wi-Fi card taken without UAC/sudo. It does
+# ONE thing — run owl.sh with the arguments the client wrote to
+# /etc/nekodrop/owl.conf — and it does not save Wi-Fi passwords, read user
+# files or listen on a socket.
+#
+# Enabled at boot but not started: the client starts it when AirDrop is turned
+# on and stops it when turned off, so a machine that never uses AirDrop never
+# loses its Wi-Fi card. Polkit decides who may start it (see the rule next door).
+[Unit]
+Description=nekodrop AWDL daemon (OWL)
+Documentation=https://github.com/zheznanohana/nekodrop
+# The card must exist, but Wi-Fi does not need to be connected: AWDL takes the
+# interface from NetworkManager, which will bring it back when OWL exits.
+After=network.target bluetooth.target
+# Do not restart on failure: a card without monitor mode would loop forever.
+StartLimitBurst=3
+
+[Service]
+Type=simple
+# A wrapper, not owl directly: it reads the client's owl.conf and gives the
+# card back to NetworkManager even if the daemon is killed.
+ExecStart=/usr/libexec/nekodrop/owl.sh
+ExecStopPost=/usr/libexec/nekodrop/owl-restore.sh
+Restart=no
+# OWL needs CAP_NET_ADMIN (monitor mode, TUN) and CAP_NET_RAW (frame
+# injection). Nothing else: no CAP_SYS_ADMIN, no writable /usr.
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+# TUN creation needs /dev/net/tun; the rest of /dev can stay away.
+DeviceAllow=/dev/net/tun rw
+DeviceAllow=char-net/tun rw
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK AF_PACKET
+# The client checks these instead of trusting a "started" answer.
+RuntimeDirectory=nekodrop
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target

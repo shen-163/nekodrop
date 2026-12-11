@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# `pip install ./linux` installs the Linux client. It has no required
+# dependencies beyond the standard library: the AirDrop engine is data (staged
+# from the pinned winawdl tree), OWL is a separate binary, and the tray and
+# notifications degrade when PyGObject or notify-send are missing.
+#
+# The extras name what makes each feature complete:
+#   pip install './linux[tray]'          AppIndicator tray icon
+#   pip install './linux[notifications]' libnotify notifications
+#   pip install './linux[bluetooth]'     BlueZ D-Bus (only needed for 互传/MTA)
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nekodrop"
+version = "2.9.8"
+description = "AirDrop for Linux through the built-in Wi-Fi card (experimental)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-2.0-only" }
+authors = [{ name = "nekodrop contributors" }]
+keywords = ["airdrop", "awdl", "file-transfer", "linux"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+]
+
+[project.optional-dependencies]
+tray = ["PyGObject>=3.42"]
+notifications = []
+bluetooth = ["dbus-python>=1.2"]
+dev = []
+
+[project.scripts]
+nekodrop = "nekodrop.cli:main"
+nekodrop-beacon = "nekodrop.beacon_main:main"
+
+[project.urls]
+Homepage = "https://github.com/zheznanohana/nekodrop"
+Documentation = "https://github.com/zheznanohana/nekodrop/blob/main/docs/LINUX.md"
+
+[tool.setuptools]
+packages = ["nekodrop"]
+
+# The engine is staged data, not a Python package: a wheel installed from a
+# git checkout cannot carry it (it comes from the pinned winawdl tree), so
+# `pip install ./linux` is for the client, and the engine is found through
+# NEKODROP_ENGINE_DIR or the package's share directory — the same rules
+# paths.py applies to every other install kind.
+
+[tool.setuptools.package-data]
+nekodrop = []

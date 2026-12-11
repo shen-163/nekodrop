@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Send with nekodrop
+Name[zh_CN]=用 nekodrop 发送
+Comment=Send the selected files to a nearby iPhone or Mac
+Comment[zh_CN]=把选中的文件发送到附近的 iPhone 或 Mac
+Exec=nekodrop send %F
+TryExec=nekodrop
+Icon=nekodrop
+Terminal=false
+MimeType=application/octet-stream;
+Categories=Network;FileTransfer;
+NoDisplay=true
