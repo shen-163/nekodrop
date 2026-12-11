@@ -33,13 +33,16 @@ def candidates():
             (os.path.isdir(os.path.join(checkout, "app")) or
              os.path.isdir(os.path.join(checkout, ".git"))):
         yield tree, checkout
-    # 2. A package: <prefix>/bin/nekodrop -> add <prefix>/lib/nekodrop/python.
+    # 2. A package: the script is in <prefix>/bin, so the package + its data
+    #    are under <prefix>/lib and <prefix>/share -- one level up, not in
+    #    the script's own directory (a .deb's /usr/bin/nekodrop -> /usr/lib).
+    prefix = tree
     for relative in (("lib", "nekodrop", "python"),
                      ("libexec", "nekodrop", "python"),
                      ("share", "nekodrop", "python"),
                      ("lib", "nekodrop"),
                      ("share", "nekodrop")):
-        yield os.path.join(os.path.dirname(here), *relative), os.path.dirname(here)
+        yield os.path.join(prefix, *relative), prefix
     # 3. An AppImage mounts the tree at $APPDIR/usr.
     if appdir:
         yield os.path.join(appdir, "usr", "lib", "nekodrop", "python"), os.path.join(appdir, "usr")

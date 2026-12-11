@@ -114,6 +114,18 @@ class DebianControlTest(unittest.TestCase):
                        "usr/share/applications/nekodrop.desktop"):
             self.assertIn(needed, script, f"{needed} is never installed")
 
+    def test_only_what_airdrop_cannot_work_without_is_a_hard_dependency(self):
+        import re
+        control = (PACKAGING / "build-deb.sh").read_text()
+        depends = re.search(r"^Depends: (.+)$", control, re.MULTILINE).group(1)
+        # Bluetooth, notifications and the tray all degrade to a warning
+        # (`nekodrop doctor` names them), so they must not stop an install on
+        # a headless or Bluetooth-less machine.
+        for soft in ("bluez", "libnotify", "python3-gi", "gir1.2"):
+            self.assertNotIn(soft, depends)
+        for hard in ("python3", "iw", "iproute2"):
+            self.assertIn(hard, depends)
+
     def test_the_polkit_rule_grants_only_this_unit(self):
         rule = (PACKAGING / "polkit" / "50-nekodrop-owl.rules").read_text()
         self.assertIn("org.freedesktop.systemd1.manage-units", rule)

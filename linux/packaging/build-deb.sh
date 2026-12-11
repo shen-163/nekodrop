@@ -101,8 +101,8 @@ Version: $version
 Section: net
 Priority: optional
 Architecture: $arch
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, libnotify-bin, iw, iproute2, systemd | systemd-standalone-sysusers, bluetooth, bluez
-Recommends: network-manager, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
+Depends: python3 (>= 3.10), iw, iproute2, systemd | systemd-standalone-sysusers
+Recommends: bluez | bluez-utils, libnotify-bin, python3-gi, gir1.2-gtk-3.0, network-manager, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
 Suggests: openssl
 Installed-Size: $installed_size
 Maintainer: nekodrop contributors <noreply@github.com>
@@ -112,6 +112,11 @@ Description: AirDrop for Linux through the built-in Wi-Fi card
  presents the computer in the AirDrop list of nearby iPhones, iPads and Macs.
  It receives and sends files without an app on the Apple device, by running
  OWL (the open AWDL implementation) and winawdl's AirDrop engine.
+ .
+ Only iw, iproute2 and systemd are hard requirements: without Bluetooth the
+ computer still receives from an iPhone whose share sheet is open, without
+ libnotify there are no desktop notifications, and without PyGObject there is
+ no tray icon. `nekodrop doctor` says which of those are missing.
  .
  This package installs a systemd unit that takes the Wi-Fi card only while
  AirDrop is on, controlled by an active local user through polkit, so the
