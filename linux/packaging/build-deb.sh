@@ -95,6 +95,8 @@ if [ -f "$repo/third_party/owl/COPYING" ]; then
 fi
 
 installed_size=$(du -sk "$stage" | cut -f1)
+# Unquoted on purpose: $package/$version/$arch/$installed_size are expanded.
+# Never put a backtick or $( ) in this body, or it runs while building.
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: $package
 Version: $version
@@ -116,7 +118,7 @@ Description: AirDrop for Linux through the built-in Wi-Fi card
  Only iw, iproute2 and systemd are hard requirements: without Bluetooth the
  computer still receives from an iPhone whose share sheet is open, without
  libnotify there are no desktop notifications, and without PyGObject there is
- no tray icon. `nekodrop doctor` says which of those are missing.
+ no tray icon. The nekodrop doctor command says which of those are missing.
  .
  This package installs a systemd unit that takes the Wi-Fi card only while
  AirDrop is on, controlled by an active local user through polkit, so the

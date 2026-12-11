@@ -126,6 +126,16 @@ class DebianControlTest(unittest.TestCase):
         for hard in ("python3", "iw", "iproute2"):
             self.assertIn(hard, depends)
 
+    def test_the_control_template_cannot_run_commands(self):
+        # build-deb.sh writes DEBIAN/control from an unquoted heredoc, so a
+        # backtick or $( ) in its text is executed while building (this
+        # happened once: the description named `nekodrop doctor`).
+        script = (PACKAGING / "build-deb.sh").read_text()
+        start = script.index("<<CONTROL")
+        body = script[start:script.index("\nCONTROL", start)]
+        self.assertNotIn("`", body)
+        self.assertNotIn("$(", body)
+
     def test_the_polkit_rule_grants_only_this_unit(self):
         rule = (PACKAGING / "polkit" / "50-nekodrop-owl.rules").read_text()
         self.assertIn("org.freedesktop.systemd1.manage-units", rule)
